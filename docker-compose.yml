@@ -1,0 +1,63 @@
+name: pro2-local
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: pro2-local-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: pro2
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - pro2-mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - pro2-net
+
+  backend:
+    build: ./backend
+    container_name: pro2-local-backend
+    environment:
+      PORT: 4002
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: pro2
+      DB_USER: root
+      DB_PASS: root
+      JWT_SECRET: dev-secret-local
+      AUTO_MIGRATE: "true"
+      AUTO_SEED: "true"
+    ports:
+      - "127.0.0.1:4002:4002"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - pro2-net
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_BASE: /
+        VITE_API_BASE: http://localhost:4002/api
+    container_name: pro2-local-frontend
+    ports:
+      - "127.0.0.1:5174:80"
+    depends_on:
+      - backend
+    networks:
+      - pro2-net
+
+networks:
+  pro2-net:
+    driver: bridge
+
+volumes:
+  pro2-mysql:
