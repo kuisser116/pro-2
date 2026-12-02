@@ -66,5 +66,15 @@ export default defineConfig({
         rewrite: (path) => path.replace(/^\/pro-2-api/, '')
       }
     }
+  },
+  preview: {
+    port: 5175,
+    proxy: {
+      '/pro-2-api': {
+        target: 'http://localhost:4002',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/pro-2-api/, '')
+      }
+    }
   }
 });
