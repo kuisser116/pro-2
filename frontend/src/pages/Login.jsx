@@ -64,7 +64,7 @@ export default function Login() {
             <span className="brand-mark">IP</span>
             <strong>Inventario y Préstamos</strong>
           </div>
-          <h2>Bienvenido</h2>
+          <h2>Hola Papu 2</h2>
           <p className="login-sub">Ingresa con tu cuenta institucional.</p>
 
           {error && (
